@@ -59,6 +59,12 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define LED_Pin GPIO_PIN_13
 #define LED_GPIO_Port GPIOC
+#define DISP_CS_Pin GPIO_PIN_4
+#define DISP_CS_GPIO_Port GPIOA
+#define DISP_DC_Pin GPIO_PIN_0
+#define DISP_DC_GPIO_Port GPIOB
+#define DISP_RST_Pin GPIO_PIN_1
+#define DISP_RST_GPIO_Port GPIOB
 #define MARK1_Pin GPIO_PIN_6
 #define MARK1_GPIO_Port GPIOB
 #define MARK2_Pin GPIO_PIN_7
