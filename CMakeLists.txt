@@ -48,6 +48,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/retarget.c
     Core/Src/mic.c
     Core/Src/cycles.c
+    Core/Src/display.c
     )
 
 # Development tools: capture (record/send/upload raw samples) and replay benchmark. Uses ~70 KB of RAM.

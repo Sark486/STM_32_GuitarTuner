@@ -20,6 +20,7 @@
 #include "main.h"
 #include "dma.h"
 #include "i2s.h"
+#include "spi.h"
 #include "usart.h"
 #include "gpio.h"
 
@@ -35,6 +36,7 @@
 #include "mic.h"
 #include "note.h"
 #include "pitch.h"
+#include "display.h"
 #if TUNER_CAPTURE
 #include "capture.h"
 #include "replay.h"
@@ -111,6 +113,7 @@ int main(void)
   MX_DMA_Init();
   MX_USART2_UART_Init();
   MX_I2S2_Init();
+  MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
 
   mic_init(&hi2s2);
@@ -121,6 +124,43 @@ int main(void)
 #endif
 
   cycles_init();
+
+  if (!display_init(&hspi1))
+  {
+    printf("Display init failed\r\n");
+    Error_Handler();
+  }
+
+  uint32_t fill_start = cycles_get();
+  display_fill(DISPLAY_RED);
+  uint32_t fill_end = cycles_get();
+  printf("display_fill red cycles: %" PRIu32 "\r\n", fill_end - fill_start);
+  display_on();
+
+  HAL_Delay(1000);
+  fill_start = cycles_get();
+  display_fill(DISPLAY_GREEN);
+  fill_end = cycles_get();
+  printf("display_fill green cycles: %" PRIu32 "\r\n", fill_end - fill_start);
+
+  HAL_Delay(1000);
+  fill_start = cycles_get();
+  display_fill(DISPLAY_BLUE);
+  fill_end = cycles_get();
+  printf("display_fill blue cycles: %" PRIu32 "\r\n", fill_end - fill_start);
+
+  HAL_Delay(1000);
+  fill_start = cycles_get();
+  display_fill(DISPLAY_WHITE);
+  fill_end = cycles_get();
+  printf("display_fill white cycles: %" PRIu32 "\r\n", fill_end - fill_start);
+
+  HAL_Delay(1000);
+  fill_start = cycles_get();
+  display_fill(DISPLAY_BLACK);
+  fill_end = cycles_get();
+  printf("display_fill black cycles: %" PRIu32 "\r\n", fill_end - fill_start);
+
 
   if (mic_start() != HAL_OK)
   {

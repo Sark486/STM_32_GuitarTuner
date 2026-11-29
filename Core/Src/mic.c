@@ -19,17 +19,17 @@ static const uint16_t *get_ready_half(void)
   uint32_t filled = blocks_filled;
 
   uint32_t pending = filled - last_consumed;
-  if (pending == 0)
+  if (pending == 0U)
   {
     return NULL;
   }
-  if (pending > 1)
+  if (pending > 1U)
   {
-    overrun_count += pending - 1;
+    overrun_count += pending - 1U;
   }
 
   last_consumed = filled;
-  if (filled % 2 == 1)
+  if (filled % 2U == 1U)
   {
     return &i2s_dma_buffer[0];
   }
@@ -102,7 +102,7 @@ uint32_t mic_get_sample_rate_hz(void)
 {
   if (i2s_handle == NULL)
   {
-    return 0;
+    return 0U;
   }
   return i2s_handle->Init.AudioFreq;
 }
