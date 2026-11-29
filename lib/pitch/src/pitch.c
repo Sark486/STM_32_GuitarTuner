@@ -107,6 +107,7 @@ static void cmndf(const float *d, float *dprime)
     }
   }
 }
+
 static float parabola(float a, float b, float c)
 {
   float denominator = (a - 2.0f * b + c);
