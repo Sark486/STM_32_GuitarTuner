@@ -42,6 +42,7 @@ add_subdirectory(lib)
 target_compile_options(pitch PRIVATE -O2)
 target_compile_options(level PRIVATE -Os)
 target_compile_options(note PRIVATE -Os)
+target_compile_options(text PRIVATE -Os)
 
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
@@ -49,6 +50,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/mic.c
     Core/Src/cycles.c
     Core/Src/display.c
+    Core/Src/face.c
     )
 
 # Development tools: capture (record/send/upload raw samples) and replay benchmark. Uses ~70 KB of RAM.
@@ -75,6 +77,7 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
     level
     pitch
     note
+    text
 )
 
 # newlib-nano leaves float support out of printf unless this symbol is pulled in
