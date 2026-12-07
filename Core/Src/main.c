@@ -37,6 +37,7 @@
 #include "note.h"
 #include "pitch.h"
 #include "display.h"
+#include "face.h"
 #if TUNER_CAPTURE
 #include "capture.h"
 #include "replay.h"
@@ -131,36 +132,11 @@ int main(void)
     Error_Handler();
   }
 
-  uint32_t fill_start = cycles_get();
-  display_fill(DISPLAY_RED);
-  uint32_t fill_end = cycles_get();
-  printf("display_fill red cycles: %" PRIu32 "\r\n", fill_end - fill_start);
-  display_on();
-
-  HAL_Delay(1000);
-  fill_start = cycles_get();
-  display_fill(DISPLAY_GREEN);
-  fill_end = cycles_get();
-  printf("display_fill green cycles: %" PRIu32 "\r\n", fill_end - fill_start);
-
-  HAL_Delay(1000);
-  fill_start = cycles_get();
-  display_fill(DISPLAY_BLUE);
-  fill_end = cycles_get();
-  printf("display_fill blue cycles: %" PRIu32 "\r\n", fill_end - fill_start);
-
-  HAL_Delay(1000);
-  fill_start = cycles_get();
-  display_fill(DISPLAY_WHITE);
-  fill_end = cycles_get();
-  printf("display_fill white cycles: %" PRIu32 "\r\n", fill_end - fill_start);
-
-  HAL_Delay(1000);
-  fill_start = cycles_get();
-  display_fill(DISPLAY_BLACK);
-  fill_end = cycles_get();
-  printf("display_fill black cycles: %" PRIu32 "\r\n", fill_end - fill_start);
-
+  if (!face_init())
+  {
+    printf("Display start failed\r\n");
+    Error_Handler();
+  }
 
   if (mic_start() != HAL_OK)
   {
@@ -172,6 +148,7 @@ int main(void)
   static float dbfs;
   static pitch_t pitch_state;
   static int16_t buffer[MIC_BLOCK_SAMPLES];
+  static uint32_t shown_overruns = 0U;
   pitch_init(&pitch_state);
 
   /* USER CODE END 2 */
@@ -205,15 +182,28 @@ int main(void)
       }
       if (got_pitch_result)
       {
+        bool got_note_result = false;
+        note_result_t note_result = {};
         if (pitch_result.valid && pitch_result.confidence <= PITCH_CONF_THRESHOLD)
         {
-          note_result_t note_result;
-          bool got_note_result = note_from_freq(pitch_result.freq_hz, NOTE_A4_DEFAULT_HZ, &note_result);
-          if (got_note_result)
-          {
-            printf("Note:%s,%.2f\r\n", note_name(note_result.pitch_class), (double)note_result.cents);
-          }
+          got_note_result = note_from_freq(pitch_result.freq_hz, NOTE_A4_DEFAULT_HZ, &note_result);
         }
+        if (got_note_result)
+        {
+          printf("Note:%s,%.2f\r\n", note_name(note_result.pitch_class), (double)note_result.cents);
+          (void)face_show_note(note_name(note_result.pitch_class), note_result.cents);
+        }
+        else
+        {
+          (void)face_show_blank();
+        }
+      }
+
+      uint32_t overruns = mic_get_overrun_count();
+      if (overruns != shown_overruns)
+      {
+        printf("Overruns: %" PRIu32 "\r\n", overruns);
+        shown_overruns = overruns;
       }
       DEBUG_MARK1(GPIO_PIN_RESET);
     }

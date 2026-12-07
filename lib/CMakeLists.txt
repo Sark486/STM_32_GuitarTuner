@@ -17,3 +17,4 @@ target_compile_options(tuner_warnings INTERFACE
 add_subdirectory(level)
 add_subdirectory(pitch)
 add_subdirectory(note)
+add_subdirectory(text)
